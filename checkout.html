@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - Howell Custom Woodworks</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5efe3;
+  color: #443526;
+  font-family: Georgia, serif;
+}
+header img {
+  width: 100%;
+  display: block;
+}
+nav {
+  background: #30251c;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  padding: 15px 5px;
+}
+nav a {
+  color: #fff4df;
+  text-decoration: none;
+  font-size: 14px;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 25px 15px;
+}
+h1 {
+  text-align: center;
+}
+.box {
+  background: #fffaf0;
+  border: 1px solid #c5b49b;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+label {
+  display: block;
+  margin-top: 12px;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: 1px solid #c5b49b;
+  border-radius: 5px;
+  font-size: 16px;
+}
+.summary {
+  display: flex;
+  justify-content: space-between;
+  margin: 15px 0;
+}
+.pay {
+  width: 100%;
+  background: #635bff;
+  color: white;
+  padding: 16px;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+}
+.pay:disabled {
+  opacity: 0.55;
+}
+.button {
+  display: block;
+  background: #65452e;
+  color: white;
+  padding: 14px;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 5px;
+  margin-top: 12px;
+}
+.note {
+  text-align: center;
+  font-size: 14px;
+}
+footer {
+  background: #30251c;
+  color: #fff4df;
+  text-align: center;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="header.png" alt="Howell Custom Woodworks">
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="index.html#shop">Shop</a>
+  <a href="cart.html">Shopping Cart</a>
+</nav>
+
+<main>
+
+<h1>Checkout</h1>
+
+<div class="box">
+  <h2>Contact Information</h2>
+
+  <label for="fullname">Full Name</label>
+  <input id="fullname" type="text">
+
+  <label for="email">Email Address</label>
+  <input id="email" type="email">
+
+  <label for="phone">Phone Number (Optional)</label>
+  <input id="phone" type="tel">
+</div>
+
+<div class="box">
+  <h2>Delivery Method</h2>
+
+  <label for="delivery">Select Delivery Method</label>
+  <select id="delivery">
+    <option value="shipping">Shipping</option>
+    <option value="pickup">Free Local Pickup</option>
+  </select>
+
+  <div id="shipping-address">
+    <h3>Shipping Address</h3>
+
+    <label for="address">Street Address</label>
+    <input id="address" type="text">
+
+    <label for="apartment">Apartment or Unit (Optional)</label>
+    <input id="apartment" type="text">
+
+    <label for="city">City</label>
+    <input id="city" type="text">
+
+    <label for="state">State</label>
+    <input id="state" type="text">
+
+    <label for="zip">ZIP Code</label>
+    <input id="zip" type="text">
+  </div>
+
+  <p id="pickup-note" hidden>
+    Local pickup will be arranged at an agreed meeting location.
+  </p>
+</div>
+
+<div class="box">
+  <h2>Order Summary</h2>
+
+  <div id="order-items"></div>
+
+  <div class="summary">
+    <span>Subtotal</span>
+    <span id="checkout-subtotal">$0.00</span>
+  </div>
+
+  <div class="summary">
+    <span>Shipping</span>
+    <span id="shipping-cost">Pending</span>
+  </div>
+
+  <div class="summary">
+    <span>Sales Tax</span>
+    <span>Pending</span>
+  </div>
+
+  <hr>
+
+  <div class="summary">
+    <strong>Order Total</strong>
+    <strong>Pending</strong>
+  </div>
+
+  <button class="pay" disabled>
+    Proceed to Secure Payment
+  </button>
+
+  <p class="note">
+    Checkout is not yet available.
+    Please do not enter personal information.
+  </p>
+
+  <a class="button" href="cart.html">
+    Return to Shopping Cart
+  </a>
+</div>
+
+</main>
+
+<footer>
+  <p>Howell Custom Woodworks</p>
+  <p>Handcrafted. Built with care.</p>
+</footer>
+
+<script src="cart.js"></script>
+
+<script>
+const delivery = document.getElementById("delivery");
+
+delivery.addEventListener("change", function() {
+  const pickup = delivery.value === "pickup";
+
+  document.getElementById("shipping-address").hidden = pickup;
+  document.getElementById("pickup-note").hidden = !pickup;
+
+  document.getElementById("shipping-cost").textContent =
+    pickup ? "FREE" : "Pending";
+});
+
+function displayOrder() {
+  const cart = getCart();
+  const items = document.getElementById("order-items");
+  let total = 0;
+
+  items.replaceChildren();
+
+  cart.forEach(item => {
+    const line = document.createElement("p");
+    const cost = Math.round(item.price * 100) * item.quantity;
+
+    line.textContent =
+      item.name + " × " + item.quantity +
+      " — $" + (cost / 100).toFixed(2);
+
+    items.appendChild(line);
+    total += cost;
+  });
+
+  if (cart.length === 0) {
+    items.textContent = "Your cart is empty.";
+  }
+
+  document.getElementById("checkout-subtotal").textContent =
+    "$" + (total / 100).toFixed(2);
+}
+
+displayOrder();
+</script>
+
+</body>
+</html>
